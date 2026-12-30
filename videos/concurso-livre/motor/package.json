@@ -1,17 +1,1 @@
-{
-  "name": "eng",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@fontsource/courier-prime": "^6.0.1",
-    "@fontsource/gabarito": "^6.0.1",
-    "@napi-rs/canvas": "^1.2.1"
-  }
-}
+{"name":"concurso-livre-motor","private":true,"dependencies":{"@napi-rs/canvas":"*"}}

@@ -34,9 +34,7 @@ gancho (0–4 s) → personagem e situação → pergunta → resposta comum ris
 
 ## Como gerar
 
-`roteiro.json` (falas) → `voz.py` (voz e tempos) → `ep01.js` (cenas) → `marcas.js` + `som.py` (áudio) → `render.js` → ffmpeg.
-Os scripts Python e `marcas.js` esperam os arquivos JS em `eng/`. Dependências: `@napi-rs/canvas`,
-`edge-tts`, `scipy`, `soundfile`. É preciso liberar o host `speech.platform.bing.com`.
+`pip install -r motor/requirements.txt` e `motor/montar.sh saida.mp4`. Passo a passo para novos episódios em [GUIA.md](GUIA.md).
 
 Vozes: neurais pt-BR da Microsoft. Narração: Francisca. Davi e Beto: Antônio, com timbres diferentes.
 Para uso comercial contínuo, gerar as mesmas vozes pela conta oficial do Azure Speech. Fontes: SIL OFL. Trilha e efeitos: sintetizados em `som.py`, sem amostras de terceiros.

@@ -1,0 +1,9 @@
+node_modules/
+venv/
+cache/
+voz/
+*.wav
+*.mp4
+marcas.json
+package-lock.json
+__pycache__/
