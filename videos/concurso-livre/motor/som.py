@@ -115,7 +115,7 @@ add(fx,slide(.3),M['OP'],.25); add(fx,twang(52,1),M['OP']+.35,.4);
 for i,m in enumerate((55,54,53,48)): add(fx,twang(m,.9 if i==3 else .3),M['NM']+.45+i*.13,.3)
 add(fx,thud(.8),M['D'],.55); add(fx,pop(520),M['D']+.45,.5,-.2); add(fx,pop(700),M['D']+.53,.5,.2)
 for i,m in enumerate((64,67,71,76)): add(fx,twang(m,.6),M['D']+.75+i*.09,.2)
-add(fx,pop(900),M['TAP'],.4)
+add(fx,pop(900),M['TAP'],.4); add(fx,whoosh(.25),M['HUN']-.24,.25); add(fx,thud(1.2),M['HUN']-.01,.8); add(fx,pop(560),M['URL']+.05,.45); add(fx,twang(69,.6),M['URL']+.1,.2)
 for i,m in enumerate((81,88)): add(fx,bell(m,1.2),M['TAP']+.05+i*.1,.16)
 # ---- voz
 for l in T['lines']:

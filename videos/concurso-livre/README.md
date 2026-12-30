@@ -2,7 +2,7 @@
 
 | Arquivo | Conteúdo |
 |---|---|
-| `ep01-nenhum-centavo.mp4` | Episódio 1, 1080×1920, 30 fps, 74 s, legendado |
+| `ep01-nenhum-centavo.mp4` | Episódio 1, 1080×1920, 30 fps, 78 s, legendado |
 | `ep01-capa.png` | Capa do episódio |
 | `identidade/avatar.png` | Foto de perfil (a pasta sorridente) |
 | `motor/` | Código que gera desenho, voz, trilha e efeitos |
@@ -23,6 +23,10 @@
 | Azul-carbono | `#1C2350` | dúvida, comparação, textos |
 | Vermelho-barbante | `#E9372C` | barbante, carimbo, palavra falada |
 | Papel | `#F9F6EF` | fichas e legendas |
+
+## Encerramento padrão
+
+Slogan "Estude livre. Estude grátis." → selo "Material 100% grátis para concursos" → concursolivre.com.br
 
 ## Estrutura de episódio
 

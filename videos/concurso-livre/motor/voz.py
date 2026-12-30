@@ -1,8 +1,8 @@
 # Dublagem brasileira (vozes neurais pt-BR da Microsoft). Grava em blocos e separa por fala.
-import json,re,os,asyncio,subprocess,sys,numpy as np,soundfile as sf,scipy.signal as sg,edge_tts
+import hashlib,json,re,os,asyncio,subprocess,sys,numpy as np,soundfile as sf,scipy.signal as sg,edge_tts
 SR=24000; R=json.load(open('roteiro.json')); BY={l['id']:l for l in R}
 NARR=sys.argv[1] if len(sys.argv)>1 else 'pt-BR-FranciscaNeural'
-G=[['h1','h2'],['a1','a2'],['b1','b2'],['b3'],['c1','c2','c3'],['c4'],['d1','d2'],['e1'],['e2','e3'],['e4'],['f1','f2','f3'],['g1'],['g2','g3'],['i1','i2'],['j1','j2']]
+G=[['h1','h2'],['a1','a2'],['b1','b2'],['b3'],['c1','c2','c3'],['c4'],['d1','d2'],['e1'],['e2','e3'],['e4'],['f1','f2','f3'],['g1'],['g2','g3'],['i1','i2'],['j1','j2','j3']]
 # voz, ritmo, tom, fator de timbre (reamostragem: <1 mais grave e encorpado)
 CAST={'dora':(NARR,'+6%','+0Hz',1.0),'santa':('pt-BR-AntonioNeural','+13%','+4Hz',.90),'alex':('pt-BR-AntonioNeural','+0%','+0Hz',1.03)}
 os.makedirs('voz',exist_ok=True)
@@ -12,8 +12,11 @@ def parts(t):
         m=re.match(r'\{(.*)\|(.*)\}',w); d.append(m[1] if m else w); s.append(m[2] if m else w)
     return d,s
 async def syn(k,g):
-    v,rate,pitch,ff=CAST[BY[g[0]]['v']]; txt=' '.join(' '.join(parts(BY[i]['t'])[1]) for i in g)
-    for n in range(4):
+    v,rate,pitch,ff=CAST[BY[g[0]]['v']]; rate=BY[g[0]].get('rate',rate); txt=' '.join(' '.join(parts(BY[i]['t'])[1]) for i in g)
+    os.makedirs('cache',exist_ok=True); h='cache/'+hashlib.md5((txt+v+rate+pitch).encode()).hexdigest()
+    if os.path.exists(h+'.json'): b=open(h+'.mp3','rb').read(); ws=json.load(open(h+'.json'))
+    else:
+     for n in range(4):
         try:
             b=b'';ws=[]
             async for m in edge_tts.Communicate(txt,v,rate=rate,pitch=pitch,boundary='WordBoundary',proxy=os.environ.get('HTTPS_PROXY')).stream():
@@ -23,6 +26,7 @@ async def syn(k,g):
         except Exception as e:
             if n==3: raise
             await asyncio.sleep(2)
+    open(h+'.mp3','wb').write(b); json.dump(ws,open(h+'.json','w'))
     p=subprocess.run(['ffmpeg','-loglevel','error','-i','-','-f','f32le','-ac','1','-ar',str(SR),'-'],input=b,capture_output=True).stdout
     x=np.frombuffer(p,np.float32).astype(float)
     if ff!=1: x=sg.resample_poly(x,1000,int(1000*ff)); ws=[(w,a/ff,c/ff) for w,a,c in ws]

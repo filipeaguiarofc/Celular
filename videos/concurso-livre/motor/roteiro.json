@@ -177,15 +177,23 @@
  {
   "id": "j1",
   "v": "dora",
-  "t": "Aqui, a lei sempre começa com uma história.",
-  "s": 1.124,
+  "t": "Estude livre! Estude grátis!",
+  "rate": "-4%",
+  "s": 1,
   "gap": 0.2
  },
  {
   "id": "j2",
   "v": "dora",
-  "t": "Siga o perfil, e venha estudar na Concurso Livre.",
-  "s": 1.091,
-  "gap": 1.6
+  "t": "Material para concursos, {100%|cem por cento} gratuito.",
+  "s": 1,
+  "gap": 0.2
+ },
+ {
+  "id": "j3",
+  "v": "dora",
+  "t": "É só acessar {concursolivre.com.br|concurso livre ponto com ponto bê erre.}",
+  "s": 1,
+  "gap": 2.1
  }
 ]
