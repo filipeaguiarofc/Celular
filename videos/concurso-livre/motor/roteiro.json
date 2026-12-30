@@ -1,0 +1,191 @@
+[
+ {
+  "id": "h1",
+  "v": "dora",
+  "t": "Ele não recebeu um centavo.",
+  "s": 1.124,
+  "gap": 0.18
+ },
+ {
+  "id": "h2",
+  "v": "dora",
+  "t": "E mesmo assim, cometeu um crime.",
+  "s": 1.07,
+  "gap": 0.75
+ },
+ {
+  "id": "a1",
+  "v": "dora",
+  "t": "Esse é o Davi, escrivão de polícia.",
+  "s": 1.156,
+  "gap": 0.2
+ },
+ {
+  "id": "a2",
+  "v": "dora",
+  "t": "Sexta-feira, seis da tarde, e o telefone toca.",
+  "s": 1.177,
+  "gap": 0.95
+ },
+ {
+  "id": "b1",
+  "v": "santa",
+  "t": "Davi, meu irmão! Sabe aquele inquérito do meu primo?",
+  "s": 1.12,
+  "gap": 0.12
+ },
+ {
+  "id": "b2",
+  "v": "santa",
+  "t": "Dá uma segurada nele pra mim?",
+  "s": 1.08,
+  "gap": 0.45
+ },
+ {
+  "id": "b3",
+  "v": "alex",
+  "t": "Tá bom, vai. Mas só porque é você.",
+  "s": 1.0,
+  "gap": 1.15
+ },
+ {
+  "id": "c1",
+  "v": "dora",
+  "t": "Nada de propina.",
+  "s": 1.07,
+  "gap": 0.15
+ },
+ {
+  "id": "c2",
+  "v": "dora",
+  "t": "Nada de presente.",
+  "s": 1.07,
+  "gap": 0.15
+ },
+ {
+  "id": "c3",
+  "v": "dora",
+  "t": "Só um favor.",
+  "s": 1.016,
+  "gap": 0.3
+ },
+ {
+  "id": "c4",
+  "v": "dora",
+  "t": "Então, qual é o crime?",
+  "s": 1.07,
+  "gap": 0.6
+ },
+ {
+  "id": "d1",
+  "v": "dora",
+  "t": "Muita gente responde: prevaricação.",
+  "s": 1.156,
+  "gap": 0.3
+ },
+ {
+  "id": "d2",
+  "v": "dora",
+  "t": "Mas não é.",
+  "s": 1.016,
+  "gap": 0.6
+ },
+ {
+  "id": "e1",
+  "v": "dora",
+  "t": "Código Penal, artigo {317,|trezentos e dezessete,} parágrafo segundo.",
+  "s": 1.156,
+  "gap": 0.25
+ },
+ {
+  "id": "e2",
+  "v": "dora",
+  "t": "O funcionário deixa de praticar, ou retarda, ato de ofício,",
+  "s": 1.156,
+  "gap": 0.1
+ },
+ {
+  "id": "e3",
+  "v": "dora",
+  "t": "cedendo a pedido ou influência de outrem.",
+  "s": 1.07,
+  "gap": 0.35
+ },
+ {
+  "id": "e4",
+  "v": "dora",
+  "t": "O nome disso é corrupção passiva privilegiada.",
+  "s": 1.07,
+  "gap": 0.75
+ },
+ {
+  "id": "f1",
+  "v": "dora",
+  "t": "E a prevaricação? Está no artigo {319.|trezentos e dezenove.}",
+  "s": 1.156,
+  "gap": 0.2
+ },
+ {
+  "id": "f2",
+  "v": "dora",
+  "t": "Nela, ninguém pede nada.",
+  "s": 1.07,
+  "gap": 0.2
+ },
+ {
+  "id": "f3",
+  "v": "dora",
+  "t": "O servidor age por conta própria, para satisfazer interesse ou sentimento pessoal.",
+  "s": 1.156,
+  "gap": 0.45
+ },
+ {
+  "id": "g1",
+  "v": "dora",
+  "t": "Mudou o motivo, mudou o crime.",
+  "s": 1.07,
+  "gap": 0.35
+ },
+ {
+  "id": "g2",
+  "v": "dora",
+  "t": "E muda até a pena: em um, detenção ou multa.",
+  "s": 1.134,
+  "gap": 0.12
+ },
+ {
+  "id": "g3",
+  "v": "dora",
+  "t": "No outro, detenção e multa.",
+  "s": 1.07,
+  "gap": 0.7
+ },
+ {
+  "id": "i1",
+  "v": "dora",
+  "t": "E o Davi? Fez um favor pro amigo,",
+  "s": 1.124,
+  "gap": 0.15
+ },
+ {
+  "id": "i2",
+  "v": "dora",
+  "t": "e agora o nome na capa do processo é o dele.",
+  "s": 1.124,
+  "gap": 1.15
+ },
+ {
+  "id": "j1",
+  "v": "dora",
+  "t": "Aqui, a lei sempre começa com uma história.",
+  "s": 1.124,
+  "gap": 0.2
+ },
+ {
+  "id": "j2",
+  "v": "dora",
+  "t": "Siga o perfil, e venha estudar na Concurso Livre.",
+  "s": 1.091,
+  "gap": 1.6
+ }
+]

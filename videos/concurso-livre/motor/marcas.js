@@ -1,0 +1,1 @@
+const e=require('./eng/ep01');const {w,s}=e;const m={...e.times,HIT:e.HIT,SLAM:e.SLAM,SL2:e.SL2,RING:e.RING,TAP:e.TAP,OP:e.OP,NAME:w('a1',3),ART:w('e1',2),M1:w('e2',1),M2:w('e2',2),M3:s('e3'),M4:w('f3',6),ZZ:w('f2',1),C1:s('g1')-.1,C2:w('g1',3)-.1};require('fs').writeFileSync('marcas.json',JSON.stringify(m))
