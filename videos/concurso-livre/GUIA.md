@@ -153,7 +153,7 @@ O kit traz ainda `referencia-ep01.mp4` (episódio 1 reduzido, para ver o estilo)
 | `marca.js` e `still.js` | Avatar e capa; quadros de conferência |
 | `montar.sh` | Executa tudo e gera o MP4 em cerca de 1 min 30 s |
 
-**Instalação e teste:** `pip install -r requirements.txt`, depois `./montar.sh ep01.mp4`. Requer Node, Python e ffmpeg.
+**Instalação e teste:** `pip install -r requirements.txt`, depois `bash montar.sh ep01.mp4`. Requer Node, Python e ffmpeg.
 
 **Episódio novo**
 
@@ -163,7 +163,7 @@ O kit traz ainda `referencia-ep01.mp4` (episódio 1 reduzido, para ver o estilo)
 4. Prender cada evento visual a uma palavra: `w('h2',-1)` é o início da última palavra da fala `h2`; `s(id)` e `f(id)` são início e fim da fala.
 5. Novos personagens entram em `PEOPLE`, em `lib.js`.
 6. Atualizar em `marcas.js` e `som.py` os tempos dos efeitos e, em `marca.js`, a capa.
-7. Conferir quadros com `EP=ep02 node still.js folha.png 0 2 5 9 14` e gerar com `EP=ep02 ./montar.sh ep02.mp4`.
+7. Conferir quadros com `EP=ep02 node still.js folha.png 0 2 5 9 14` e gerar com `EP=ep02 bash montar.sh ep02.mp4`.
 
 **Sem o kit:** recriar o motor em Canvas 2D (`@napi-rs/canvas`), quadro a quadro, enviando os quadros ao ffmpeg, com as regras dos itens 3, 4 e 9.
 
