@@ -44,7 +44,7 @@ def level(t):  # arranjo acompanha o roteiro: (corda, baixo, percussão)
     if t<M['T7']: return (0,0,0)
     if t<M['OP']-.05: return (1,1,.9)
     if t<M['T10']: return (0,0,0)
-    if t<D-1.6: return (1.1,1.1,1.1)
+    if t<D-1.6: return (.85,.9,.8)
     return (0,0,0)
 TB=[0,3,6,8,11,14]; CV=[0,3,5,8,10,13]
 t0=M['T2']%bar-bar; nb=int(D/bar)+2
@@ -121,9 +121,9 @@ for i,m in enumerate((81,88)): add(fx,bell(m,1.2),M['TAP']+.05+i*.1,.16)
 for l in T['lines']:
     x,_=sf.read(f"voz/{l['id']}.wav"); x=sg.resample_poly(x,2,1); x=hp(x,85); x=x/np.sqrt(np.mean(x[np.abs(x)>.02]**2))*.13
     x=x+.35*hp(x,3000); g=np.sqrt(lp(x**2,25).clip(1e-8)); x=x*np.minimum(1,(.13/g)**.45)
-    if l['v']=='santa': x=.75*bp(x,320,4200)*1.5+.35*x
+    if l['v']=='santa': x=.45*bp(x,280,5000)*1.3+.65*x
     i=int(l['t0']*SR); vo[i:i+len(x)]+=x
-e=np.sqrt(lp(vo**2,6).clip(0)); duck=1/(1+7*e)
+e=np.sqrt(lp(vo**2,6).clip(0)); duck=1/(1+13*e)
 v2=np.stack([vo,vo],1); 
 ir=nz(.25)*np.exp(-tt(.25)*26); rv=lambda z:sg.fftconvolve(z,ir)[:N]*.012   # sala pequena
 mix=v2*1.35+mus*.62*duck[:,None]+fx*.5+np.stack([rv(vo+fx[:,0]),rv(vo+fx[:,1])],1)

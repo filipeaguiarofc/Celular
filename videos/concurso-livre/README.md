@@ -2,7 +2,7 @@
 
 | Arquivo | Conteúdo |
 |---|---|
-| `ep01-nenhum-centavo.mp4` | Episódio 1, 1080×1920, 30 fps, 71 s, legendado |
+| `ep01-nenhum-centavo.mp4` | Episódio 1, 1080×1920, 30 fps, 74 s, legendado |
 | `ep01-capa.png` | Capa do episódio |
 | `identidade/avatar.png` | Foto de perfil (a pasta sorridente) |
 | `motor/` | Código que gera desenho, voz, trilha e efeitos |
@@ -31,8 +31,8 @@ gancho (0–4 s) → personagem e situação → pergunta → resposta comum ris
 ## Como gerar
 
 `roteiro.json` (falas) → `voz.py` (voz e tempos) → `ep01.js` (cenas) → `marcas.js` + `som.py` (áudio) → `render.js` → ffmpeg.
-Os scripts Python e `marcas.js` esperam os arquivos JS em `eng/` e o modelo em `dl/m/kokoro-multi-lang-v1_0/`
-(release `tts-models` do projeto k2-fsa/sherpa-onnx). Dependências: `@napi-rs/canvas`, `onnxruntime`,
-`phonemizer-fork`, `espeakng-loader`, `scipy`, `soundfile`.
+Os scripts Python e `marcas.js` esperam os arquivos JS em `eng/`. Dependências: `@napi-rs/canvas`,
+`edge-tts`, `scipy`, `soundfile`. É preciso liberar o host `speech.platform.bing.com`.
 
-Voz: Kokoro v1.0 (Apache 2.0). Fontes: SIL OFL. Trilha e efeitos: sintetizados em `som.py`, sem amostras de terceiros.
+Vozes: neurais pt-BR da Microsoft. Narração: Francisca. Davi e Beto: Antônio, com timbres diferentes.
+Para uso comercial contínuo, gerar as mesmas vozes pela conta oficial do Azure Speech. Fontes: SIL OFL. Trilha e efeitos: sintetizados em `som.py`, sem amostras de terceiros.

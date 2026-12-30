@@ -101,7 +101,7 @@ function s8(x,t){const u=q15(t);cam={x:0,y:0,z:lerp(1.0,1.05,K(t,T8,7,'lin')),r:
   Z(x,1,()=>at(x,540+(1-k)*sd*1200,y,1,sd*-.012,()=>{paper(x,box(-450,-185,900,370,22,5,4),col,2.2);at(x,-300,0,1.35,-.05*sd,()=>ic());text(x,h1,-150,-92,78,C.ink,{al:'left',w:900});h2.forEach((q,i)=>text(x,q,-150,-8+i*54,50,C.ink,{al:'left',w:600}));text(x,art,-150,-8+h2.length*54+10,42,col===C.pink?C.redD:'#7A4A00',{al:'left',w:800})}))};
  cd(s('g1')-.1,405,C.pink,()=>phone(x),'Alguém pediu',['Corrupção passiva','privilegiada'],'Art. 317, § 2º',['ou'],w('g2',-3)-.55,1);
  cd(w('g1',3)-.1,960,C.yellow,()=>paper(x,heart(0,0,1.35),C.red,1),'Ninguém pediu',['Prevaricação'],'Art. 319',['e'],w('g3',2)-.2,-1);
- string(x,[[1010,-40],[1050,240],[985,405],[1050,690],[985,960]],K(t,s('g1'),1.3),{w:15});brass(x,975,405,16);if(u>w('g1',3)+.25)brass(x,975,960,16)}
+ string(x,[[1010,-40],[1050,240],[985,405],[1050,690],[985,960]],K(t,s('g1'),1.3),{w:15});if(u>s('g1')+.25)brass(x,975,405,16);if(u>w('g1',3)+.25)brass(x,975,960,16)}
 const OP=w('i2',2)-.1;
 function s9(x,t){const NM=w('i2',4);const sh=shake(t,w('i2',-1),12);cam={x:sh[0],y:sh[1]+lerp(0,70,K(t,OP,1)),z:lerp(1.02,1.2,K(t,OP,1.6)),r:0};
  drawerScene(x,t,{ny:875,open:u=>K(u,OP,.3,'out'),mood:u=>u<OP?'ok':'choque',look:u=>u<OP?[Math.sin(u*3),-.4]:[0,1],bob:u=>-26*Math.max(0,spring(u,OP+.2,1.5,4)),
