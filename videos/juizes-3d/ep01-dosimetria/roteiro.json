@@ -1,0 +1,21 @@
+[
+{"id":"h1","q":"her","cena":"geral","t":"O Supremo validou a lei que reduz pena. E a de Bolsonaro... não caiu nem um dia!","gap":0.12},
+{"id":"j1","q":"jup","cena":"jup","t":"Se a lei vale, aplica! Que [TROVAO] é essa?","gap":0.15},
+{"id":"m1","q":"hem","cena":"hem","t":"Calma, chefe! Li a decisão inteira. A lei não é desconto automático: são três portões.","gap":0.15},
+{"id":"h2","q":"her","cena":"medio","t":"Ao vaso, senhores!","gap":0.22},
+{"id":"j2","q":"jup","cena":"jup","t":"Já fui hoje.","gap":0.45},
+{"id":"h3","q":"her","cena":"vaso1","t":"Primeiro portão: os crimes foram no mesmo contexto? Se foram, as penas não se somam. Vale a maior, com aumento.","gap":0.15,"antes":0.75},
+{"id":"m2","q":"hem","cena":"vaso1","t":"Mas Moraes viu contextos distintos. Barrado!","gap":0.75},
+{"id":"m3","q":"hem","cena":"vaso2","t":"Segundo: quem foi na onda da multidão tem desconto de um a dois terços. Menos quem financiou ou liderou.","gap":0.15,"antes":0.25},
+{"id":"h4","q":"her","cena":"vaso2","t":"E Moraes viu liderança. Barrado de novo!","gap":0.7},
+{"id":"j3","q":"jup","cena":"jup","t":"No Código de {1916|mil novecentos e dezesseis} não tinha portão nenhum!","gap":0.3},
+{"id":"m4","q":"hem","cena":"hem","t":"Chefe... o de {1916|mil novecentos e dezesseis} era o Código Civil.","gap":0.55},
+{"id":"j4","q":"jup","cena":"jup","t":"Ah, [TROVAO]","gap":0.1},
+{"id":"h5","q":"her","cena":"vaso3","t":"Terceiro portão: mudar de regime depois de cumprir um sexto da pena. Esse abriu!","gap":0.35,"antes":0.25},
+{"id":"h6","q":"her","cena":"vaso3","t":"Opa! Primeiro, a conta.","gap":0.15},
+{"id":"m5","q":"hem","cena":"vaso3","t":"Moraes mandou refazer em cinco dias.","gap":0.3},
+{"id":"h7","q":"her","cena":"placar","t":"Resultado: pena igual, {27|vinte e sete} anos e três meses. O que muda é a conta para progredir de regime.","gap":0.2},
+{"id":"m6","q":"hem","cena":"hem","t":"E ainda cabe recurso! Já me contaram até o placar: vai ser [PLIM]","gap":0.25},
+{"id":"h8","q":"her","cena":"final","t":"Estude livre. Estude grátis! Acesse {concursolivre.com.br|concurso livre ponto com ponto bê erre}","gap":0.3,"antes":0.35},
+{"id":"j5","q":"jup","cena":"final","t":"Grátis? Eu cobrava em boi!","gap":1.3}
+]

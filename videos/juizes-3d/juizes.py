@@ -19,7 +19,8 @@ def half(bm_build, co, no):  # corta por plano e fecha
     if e: bmesh.ops.edgeloop_fill(bm, edges=e)
     return bm
 
-def rosto(who, q, par, mouth=(.17,.13), look=(0,0), lid=(.35,.35), lidtilt=0, brow=((.27,0),(.27,0)), low=0):
+BOCAS = ((.15,.035),(.17,.075),(.17,.115),(.155,.17))  # fechada, pequena, média, aberta
+def rosto(who, q, par, mouth=(.17,.13), look=(0,0), lid=(.35,.35), lidtilt=0, brow=((.27,0),(.27,0)), low=0, bocas=None):
     K = q[who]; sk = K['skin']; broad = {'jup':1.0,'her':1.04,'hem':.93}[who]
     def cr(bm):
         add_sphere(bm, (0,.03,.08), (.50*broad,.50,.52)); add_sphere(bm, (0,-.10,-.24), (.40*broad,.38,.32))
@@ -30,27 +31,51 @@ def rosto(who, q, par, mouth=(.17,.13), look=(0,0), lid=(.35,.35), lidtilt=0, br
             add_sphere(bm, (s*.50*broad,.02,-.02), (.07,.11,.15), (0,0,s*.35)); add_sphere(bm, (s*.075,-.53,-.10), (.05,.06,.045))
         add_cap(bm, (0,-.47,.20), (0,-.60,-.07), .055, .085)
         add_cyl(bm, (0,.05,-.62), .27*broad, .24*broad, .5)
-    h = sculpt(cr, sk, par, vox=.018, it=5, name='cranio_'+who)
-    if mouth[1] > 0:  # boca escavada de verdade
-        mz = -.27; w, hh = mouth
-        bm = half(lambda b: add_sphere(b, (0,-.42,mz), (w,.26,hh), u=32, v=24), (0,0,mz+hh*.30), (0,0,1)); c = obj(bm, q['dark'], par)
-        b = h.modifiers.new('b','BOOLEAN'); b.object = c; b.solver = 'EXACT'; b.material_mode = 'TRANSFER'; c.hide_render = True; c.hide_viewport = False; c.display_type = 'WIRE'
-        t = half(lambda b: add_sphere(b, (0,-.33,mz), (w*.98,.215,hh*1.0), u=32, v=24), (0,0,mz+hh*.30), (0,0,1))
-        g = t.verts[:]+t.edges[:]+t.faces[:]; bmesh.ops.bisect_plane(t, geom=g, plane_co=(0,0,mz+hh*.30-.045), plane_no=(0,0,-1), clear_outer=True); obj(t, q['teeth'], par)
-        shape(lambda b: add_sphere(b, (0,-.30,mz-hh*.75), (w*.62,.18,hh*.42)), q['tongue'], par)
+    h = sculpt(cr, sk, par, vox=.018, it=5, name='cranio_'+who); L = list(bocas or [mouth]); base = h.data.copy()
+    for i, (w, hh) in enumerate(L):  # boca escavada de verdade; no boneco animado, uma cabeça por posição
+        o = h if i == 0 else link(bpy.data.objects.new('cranio_'+who, base.copy()), None, par); P_ = [o]; mz = -.27
+        if hh > 0:
+            bm = half(lambda b: add_sphere(b, (0,-.42,mz), (w,.26,hh), u=32, v=24), (0,0,mz+hh*.30), (0,0,1)); c = obj(bm, q['dark'], par)
+            b = o.modifiers.new('b','BOOLEAN'); b.object = c; b.solver = 'EXACT'; b.material_mode = 'TRANSFER'; c.hide_render = True; c.display_type = 'WIRE'
+            t = half(lambda b: add_sphere(b, (0,-.33,mz), (w*.98,.215,hh*1.0), u=32, v=24), (0,0,mz+hh*.30), (0,0,1))
+            g = t.verts[:]+t.edges[:]+t.faces[:]; bmesh.ops.bisect_plane(t, geom=g, plane_co=(0,0,mz+hh*.30-.045), plane_no=(0,0,-1), clear_outer=True); P_.append(obj(t, q['teeth'], par))
+            P_.append(shape(lambda b: add_sphere(b, (0,-.30,mz-hh*.75), (w*.62,.18,hh*.42)), q['tongue'], par))
+            if bocas:
+                bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; bpy.data.objects.remove(c)
+        if bocas:
+            for k in P_: k['boca'] = i
     ez = .06
     for i, s in enumerate((-1,1)):
         e = (s*.195*broad, -.405, ez); r = .142
         shape(lambda b: add_sphere(b, e, r, u=32, v=24), q['eye'], par)
-        d = V((look[0]*.55+s*-.05, -1, look[1]*.55)).normalized(); pc = V(e)+d*(r-.018)
-        o = shape(lambda b: add_sphere(b, (0,0,0), (.066,.066,.028), u=32, v=16), q['pup'], par); o.location = pc; o.rotation_euler = d.to_track_quat('Z','Y').to_euler()
-        o = shape(lambda b: add_sphere(b, (0,0,0), (.016,.016,.01)), q['eye'], par); o.location = V(e)+(d+V((-.13,0,.15))).normalized()*(r+.008); o.rotation_euler = d.to_track_quat('Z','Y').to_euler()
-        n = V((s*lidtilt, -.15, 1)).normalized()
-        bm = half(lambda b: add_sphere(b, e, r*1.09, u=32, v=24), V(e)+V((0,0,r*(1-2*lid[i]))), -n); obj(bm, sk, par)
+        o = shape(lambda b: add_sphere(b, (0,0,0), (.066,.066,.028), u=32, v=16), q['pup'], par); o['olho'] = (*e, r, s, 0)
+        k = shape(lambda b: add_sphere(b, (0,0,0), (.016,.016,.01)), q['eye'], par); k['olho'] = (*e, r, s, 1); olhar((o,k), look)
+        for st, L_ in enumerate((lid[i],.60,.93) if bocas else (lid[i],)):
+            n = V((s*lidtilt*(st == 0), -.15, 1)).normalized()
+            bm = half(lambda b: add_sphere(b, e, r*(1.09+.004*st), u=32, v=24), V(e)+V((0,0,r*(1-2*L_))), -n); o = obj(bm, sk, par)
+            if bocas: o['palp'] = st
         if low: bm = half(lambda b: add_sphere(b, e, r*1.07, u=32, v=24), V(e)-V((0,0,r*(1-2*low))), n); obj(bm, sk, par)
         bz, bt = brow[i]; a = [(s*.05,-.545,ez+bz-.02-bt*.6), (s*.16,-.575,ez+bz+.015-bt*.1), (s*.27,-.52,ez+bz+.02+bt*.4), (s*.37,-.40,ez+bz-.03+bt*.8)]
-        curve(a, .036 if who=='hem' else .05, K['hair'], par, taper=[.9,1.1,.95,.35])
+        o = curve(a, .036 if who=='hem' else .05, K['hair'], par, taper=[.9,1.1,.95,.35]); o['sobr'] = (s, s*.21, -.53, ez+bz)
     return h
+
+def olhar(P_, look):
+    for o in P_:
+        x, y, z, r, s, brilho = o['olho']; d = V((look[0]*.55+s*-.05, -1, look[1]*.55)).normalized()
+        o.location = V((x,y,z))+((d+V((-.13,0,.15))).normalized()*(r+.008) if brilho else d*(r-.018)); o.rotation_euler = d.to_track_quat('Z','Y').to_euler()
+
+def gira(o, piv, rot, mais=(0,0,0)):  # gira o objeto em torno de um ponto
+    e = Euler(rot); o.rotation_euler = e; o.location = V(piv)-e.to_matrix()@V(piv)+V(mais)
+
+class Ator:  # boneco: cabeça, olhos, boca, sobrancelhas, um braço
+    def __init__(s, g, h, braco=None, piv=(0,0,0)): s.g, s.h, s.b, s.piv = g, h, braco, piv; s.o = list(h.children_recursive); s.loc = V(g.location); s.rg = tuple(g.rotation_euler)
+    def pose(s, boca=0, palp=0, look=(0,0), rot=(0,0,0), sobr=(0,0), corpo=(0,0,0), braco=(0,0,0)):
+        olhar([o for o in s.o if 'olho' in o], look); s.h.rotation_euler = rot; s.g.location = s.loc+V(corpo)
+        for o in s.o:
+            if 'boca' in o: o.hide_render = o['boca'] != boca
+            elif 'palp' in o: o.hide_render = o['palp'] != palp
+            elif 'sobr' in o: k = o['sobr']; gira(o, k[1:], (0,-k[0]*sobr[1],0), (0,0,sobr[0]))
+        if s.b: gira(s.b, s.piv, braco)
 
 def cachos(par, m, who):
     def b(bm):
@@ -110,7 +135,7 @@ def capacete(par, q):
             o = shape(lambda b: add_sphere(b, (0,0,0), (.030,.075,L/2), u=16, v=14), q['white'], w); o.location = d*(L/2)+V((0,.035*i,-.02*i)); o.rotation_euler = d.to_track_quat('Z','Y').to_euler()
         shape(lambda b: add_sphere(b, (0,0,.02), (.10,.12,.12)), q['gold'], w)
     # fones sem fio
-    for s in (-1,1): shape(lambda b: (add_sphere(b, (s*.485,-.09,-.24), .042), add_cap(b, (s*.485,-.105,-.25), (s*.475,-.12,-.37), .022, .018)), q['white'], par)
+    for s in (-1,1): shape(lambda b: (add_sphere(b, (s*.505,-.075,-.05), .046), add_cap(b, (s*.51,-.095,-.06), (s*.50,-.125,-.20), .024, .019)), q['white'], par)
 
 def mao(par, m, loc, rot=(0,0,0), sc=1, kind='punho'):
     g = empty(loc, rot, sc, par)

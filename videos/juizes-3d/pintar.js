@@ -1,0 +1,7 @@
+// Gera as artes da pintura: node pintar.js <pasta de saída> [mao.png]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const uri=(f,t)=>`data:${t};base64,`+fs.readFileSync(f,'base64');
+exports.abrir=async(imgs={})=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<style>'+[['Cinzel','cinzel-latin-900-normal'],['Anton','anton-latin-400-normal']].map(([n,f])=>`@font-face{font-family:${n};font-weight:100 900;src:url(${uri(path.join(__dirname,'fontes',f+'.ttf'),'font/ttf')})}`).join('')+'</style>');
+ await p.addScriptTag({path:path.join(__dirname,'pintura.js')});await p.evaluate(async imgs=>{await Promise.all(['900 50px Cinzel','50px Anton'].map(f=>document.fonts.load(f)));window.I={};for(const k in imgs){I[k]=new Image();I[k].src=imgs[k];await I[k].decode()}},Object.fromEntries(Object.entries(imgs).map(([k,f])=>[k,uri(f,/jpe?g$/.test(f)?'image/jpeg':'image/png')])));return{b,p}};
+if(require.main===module)(async()=>{const out=process.argv[2],mao=process.argv[3],{b,p}=await exports.abrir(mao?{mao}:{});
+ for(const[n,w,h]of[['tela',1080,1920],['textura',4096,1800]]){const d=await p.evaluate(([n,w,h])=>{const c=tela0(w,h),x=c.getContext('2d');n==='tela'?tela(x,{mao:I.mao,m:{x:462,y:1408}}):textura(x,w,h);return c.toDataURL('image/png')},[n,w,h]);fs.writeFileSync(path.join(out,n+'.png'),Buffer.from(d.split(',')[1],'base64'))}await b.close()})();

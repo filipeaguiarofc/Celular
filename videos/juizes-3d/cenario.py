@@ -67,15 +67,49 @@ def mats():
         terra=mat('terra', (.42,.13,.055), .8), grama=mat('grama', (.13,.30,.07), .85, bump=(60,.5)), branco=mat('branco', (.88,.88,.86), .4), vidro=mat('vidro', (.03,.06,.09), .08, coat=1),
         nuvem=mat('nuvem', (.95,.92,.90), .9, sss=.3), verm=mat('verm', (.62,.03,.03), .3, coat=.6), verde=mat('verde', (.04,.42,.13), .3, coat=.6), papel=mat('papel', (.86,.80,.68), .8), autos=mat('autos', (.70,.20,.30), .7))
 
-def hercules(q, loc=(0,1.15,2.28), hr=(.10,0,.03), look=(-.05,-.25), lid=(.20,.33), brow=((.31,-.02),(.22,.04)), mouth=(.19,.13)):
+ATORES = {}
+def hercules(q, loc=(0,1.15,2.28), hr=(.10,0,.03), look=(-.05,-.25), lid=(.20,.33), brow=((.31,-.02),(.22,.04)), mouth=(.19,.13), bocas=None):
     gold=q['gold']; g=empty(loc); h=empty((0,-.02,.65),hr,parent=g)
-    rosto('her',q,h,mouth=mouth,look=look,lid=lid,brow=brow); cachos(h,q['her']['hair'],'her'); barba(h,q['her']['hair'],'her'); louro(h,gold,z=.34,r=.565)
+    rosto('her',q,h,mouth=mouth,look=look,lid=lid,brow=brow,bocas=bocas); cachos(h,q['her']['hair'],'her'); barba(h,q['her']['hair'],'her'); louro(h,gold,z=.34,r=.565)
     corpo('her',q,g,sh=1.0,ry=.62); sk=q['her']['skin']
     def bracos(bm):
         for x,e,p in ((-1,(-1.22,-.42,-1.02),(-.80,-1.28,-1.13)),(1,(1.24,-.42,-1.02),(.80,-1.28,-1.13))):
             add_sphere(bm,(x*.93,-.02,-.36),(.27,.26,.28)); add_cap(bm,(x*.98,-.06,-.45),e,.205,.165,8); add_sphere(bm,(x*1.10,-.24,-.70),(.20,.23,.22)); add_cap(bm,e,p,.165,.105,8); add_sphere(bm,(x*1.10,-.68,-1.03),(.15,.19,.15))
     sculpt(bracos,sk,g,vox=.022,it=4,name='bracos')
     for x in (-1,1): mao(g,sk,(x*.76,-1.38,-1.14),(.2,0,x*.45),1.25)
+    ATORES['her']=Ator(g,h); return g
+
+def jupiter(q, loc=(-1.42,2.35,3.55), hr=(.22,.05,.12), look=(.35,-.35), mouth=(.13,.09), bocas=None):
+    gold=q['gold']; g=empty(loc,(0,0,.12)); h=empty((0,-.02,.62),hr,parent=g)
+    rosto('jup',q,h,mouth=mouth,look=look,lid=(.32,.32),lidtilt=-.35,brow=((.21,.10),(.21,.10)),bocas=bocas); cachos(h,q['jup']['hair'],'jup'); barba(h,q['jup']['hair'],'jup'); louro(h,gold,z=.36,r=.60)
+    corpo('jup',q,g,sh=.86); b=empty(parent=g); manga(b,q['robe'],(-.70,-.05,-.30),(-.98,-.55,.30),trim=gold); mao(b,q['jup']['skin'],(-1.03,-.66,.44),(.35,0,.2),1.15); raio(b,gold,(-1.05,-.80,.62),(.1,.35,.1),1.0)
+    manga(g,q['robe'],(.68,-.05,-.36),(.52,-.72,-.78),trim=gold); mao(g,q['jup']['skin'],(.42,-.86,-.80),(1.0,0,-.6),1.1); ATORES['jup']=Ator(g,h,b,(-.70,-.05,-.30)); return g
+
+def hermes(q, loc=(1.40,1.95,3.30), hr=(.16,-.10,-.08), look=(-.45,-.25), mouth=(.18,.11), bocas=None):
+    gold=q['gold']; g=empty(loc,(.05,-.16,-.16)); h=empty((0,-.02,.60),hr,parent=g)
+    rosto('hem',q,h,mouth=mouth,look=look,lid=(.34,.18),low=.12,brow=((.22,.02),(.31,-.02)),bocas=bocas); capacete(h,q)
+    corpo('hem',q,g,sh=.72); b=empty(parent=g); manga(b,q['robe'],(.60,-.05,-.30),(.80,-.62,-.02),r0=.17,r1=.24,trim=gold); mao(b,q['hem']['skin'],(.84,-.74,.10),(.2,0,-.2),1.05)
+    ph=empty((.84,-.86,.26),(.15,0,-.25),parent=b); bevel(shape(lambda b:add_box(b,(0,0,0),(.24,.035,.48)),mat('fone',(.02,.02,.025),.2,coat=1),ph,shade=False),.02); shape(lambda b:add_box(b,(0,.019,0),(.21,.003,.44)),mat('tela',(.25,.65,1),.3,emit=3),ph,shade=False)
+    manga(g,q['robe'],(-.58,-.05,-.36),(-.50,-.70,-.66),r0=.17,r1=.24,trim=gold); mao(g,q['hem']['skin'],(-.46,-.84,-.66),(1.1,0,.5),1.0,'aberta'); ATORES['hem']=Ator(g,h,b,(.60,-.05,-.30)); return g
+
+def anfora(par, tex, loc=(0,0,1.0), sc=1):  # vaso com a pintura do julgado; o centro da arte fica de frente
+    g = empty(loc, sc=sc, parent=par); K = [(.135,.06),(.20,.16),(.33,.36),(.45,.60),(.50,.80),(.485,.95),(.40,1.07),(.26,1.15),(.17,1.19)]
+    Q = [K[0]]+K+[K[-1]]; perfil = []
+    for a,b,c,d in zip(Q,Q[1:],Q[2:],Q[3:]):
+        for k in range(10):
+            t = k/10; perfil.append(tuple(.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t**3) for i in (0,1)))
+    perfil.append(K[-1]); L = [0]
+    for a,b in zip(perfil,perfil[1:]): L.append(L[-1]+math.dist(a,b))
+    seg = 192; bm = bmesh.new(); uv = bm.loops.layers.uv.new('uv')
+    an = [[bm.verts.new((r*math.cos(t),r*math.sin(t),z)) for t in (math.pi/2+2*math.pi*i/seg for i in range(seg+1))] for r,z in perfil]
+    for j in range(len(perfil)-1):
+        for i in range(seg):
+            f = bm.faces.new((an[j][i],an[j][i+1],an[j+1][i+1],an[j+1][i]))
+            for l,(u,v) in zip(f.loops,((i,j),(i+1,j),(i+1,j+1),(i,j+1))): l[uv].uv = (u/seg, L[v]/L[-1])
+    k = mat('ceramica', (.7,.35,.15), .34, coat=.35); nt = k.node_tree; im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(tex); nt.links.new(im.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color'])
+    obj(bm, k, g, name='anfora'); vz = mat('verniz', (.012,.009,.008), .18, coat=.8)
+    lathe([(.24,0),(.25,.03),(.22,.055),(.13,.065)], vz, g, seg=96); lathe([(.175,1.18),(.14,1.24),(.132,1.34),(.15,1.42),(.225,1.455),(.235,1.50),(.215,1.52),(.15,1.49)], vz, g, seg=96)
+    for s in (-1,1): curve([(s*.13,0,1.37),(s*.30,0,1.43),(s*.47,0,1.36),(s*.48,0,1.18),(s*.41,0,1.04)], .036, vz, g)
     return g
 
 def atmosfera():
