@@ -7,7 +7,7 @@ T=json.load(open(EP+'/tempo.json')); F={f['id']:f for f in T['falas']}; CORTE={c
 GERAL=((0,-8.6,3.55),(0,-.2,2.78),50,None); MEDIO=((0,-5.9,3.05),(0,-.4,2.36),50,None)
 CAM=dict(h1=((.42,-4.7,3.12),(.02,.6,2.74),50,2.8),h1b=GERAL,h2=MEDIO,h8=((0,-5.9,2.95),(0,-.4,2.10),50,None),j5=((0,-7.8,3.45),(0,-.2,2.86),50,None),
  j1=((-1.35,-3.6,3.80),(-1.66,2.3,4.02),56,2.6),j2=((-1.10,-1.7,4.02),(-1.42,2.3,4.10),56,2.2),j3=((-2.05,-3.3,3.55),(-1.62,2.3,4.02),56,2.6),j4=((-1.10,-1.7,4.02),(-1.42,2.3,4.10),56,2.2),
- m1=((1.25,-3.4,3.70),(1.74,1.9,3.80),56,2.6),m4=((1.10,-2.1,3.85),(1.46,1.9,3.90),56,2.2),m6=((1.95,-3.3,3.55),(1.72,1.9,3.80),56,2.6))
+ m1=((.97,-3.45,3.70),(1.46,1.9,3.80),56,2.6),m4=((1.10,-2.1,3.85),(1.46,1.9,3.90),56,2.2),m6=((1.66,-3.4,3.55),(1.43,1.9,3.80),56,2.6))
 # atuação: (palavra, pose). r = cabeça (baixar, tombar, virar); o = olhar; s = sobrancelha (altura, brava); p = pálpebra; b = braço
 P_=lambda r=(0,0,0),o=(0,0),s=(0,0),p=0,b=(0,0,0): (*r,*o,*s,*b,p)
 OUVE=dict(her=[(0,P_((.05,0,0),(0,0)))],jup=[(0,P_((.24,.05,.22),(.45,-.5)))],hem=[(0,P_((.18,-.10,-.18),(-.55,-.45)))])
@@ -81,7 +81,7 @@ for i in IDS:
         s.render.use_motion_blur=False; cam.animation_data_clear(); continue
     seq,L=quadros(i); un=list(dict.fromkeys(seq)); enquadra(CAM[i]); print(f'== {i}: {len(seq)} desenhos, {len(un)} únicos',flush=True)
     if PREVIA:
-        for j,t in enumerate(sorted({min(len(seq)-1,k+4) for ks in L.values() for k,_ in ks})): aplica(seq[t]); render(f'{OUT}/pv_{i}_{j}.jpg',PCT,SPP)
+        for j,t in enumerate(sorted({min(len(seq)-1,max(0,k+4)) for ks in L.values() for k,_ in ks})): aplica(seq[t]); render(f'{OUT}/pv_{i}_{j}.jpg',PCT,SPP)
         continue
     cx=[];bo=[]
     for k in un:

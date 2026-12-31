@@ -2,6 +2,8 @@
 
 Série vertical (Reels/TikTok) em que Hércules, Júpiter e Hermes explicam julgados recentes do STF e do STJ. Os três são 3D; a explicação é pintada no vaso, em 2.5D. **Nome "Plantão do Olimpo" ainda provisório.**
 
+**Episódio 1:** `ep01-dosimetria/ep01-dosimetria.mp4` (1min21, 1080×1920)
+
 ## Como um episódio é feito
 
 | Passo | Comando (a partir desta pasta) | Resultado |
@@ -23,6 +25,7 @@ Prévia rápida: `filmar.py ... previa` (poses soltas) e `node montar.js ep01-do
 | `pintura.js` | bonecos, portas, guarda, placas e ornamentos do vaso |
 | `filme.js` | planos 3D, legendas, etiquetas, tarja de censura, medalhão, placa final |
 | `ep01-dosimetria/cenas.js` | as cenas do vaso deste episódio |
+| `ep01-dosimetria/tomadas/` | falas regravadas à mão, que substituem a gerada |
 | `cena1.py`, `cena2.py`, `quadro-*.jpg` | testes de visual |
 
 ## Regras da série

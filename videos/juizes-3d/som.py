@@ -46,7 +46,7 @@ poe(fx,sino(880,.8),v2['desconto'],.13,0,.2); [poe(fx,carimbo(),v2[k],.26) for k
 poe(fx,pedra(.55),v3['abre'],.32,.3,.2); x=coro(max(.4,v3['dedo']-v3['abre']-.10)); x[-300:]*=np.linspace(1,0,300); poe(fx,x,v3['abre']+.10,.24,0,.25)
 poe(fx,sino(233,.9),v3['dedo'],.42,0,.2); poe(fx,baque(110,45,.4),v3['dedo'],.70); poe(fx,carimbo(),v3['conta'],.35); poe(fx,carimbo(),v3['dias'],.60,0,.1)
 poe(fx,vento(.5,0),E['placar']['a']-.1,.30); poe(fx,sino(196,1),E['placar']['igual'],.16,0,.2); poe(fx,carimbo(),E['recurso']+.05,.70,0,.15)
-[poe(fx,grilo(),E['civil']+.10+k*.20,.17,.35,.1) for k in range(2)]; poe(fx,vento(.75),E['gira']-.05,.36,0,.1); poe(fx,boi(),E['boi'],.62,-.1,.35)
+[poe(fx,grilo(),E['civil']+.10+k*.20,.17,.35,.1) for k in range(2)]; poe(fx,vento(.75),E['gira']-.05,.36,0,.1); poe(fx,boi(),E['boi'],.46,-.1,.30)
 # --- lira em ré dórico, 104 bpm, com tambor; some nas pausas cômicas
 B=60/104; esc=dict(D=[146.8,220,293.7,349.2,440],C=[130.8,196,261.6,329.6,392],G=[98,196,246.9,293.7,392],A=[110,220,261.6,329.6,440]); prog=['D','D','C','D','G','D','A','D']; K={}
 cala=[(F['j1']['cen'][0]['t0']-.05,F['j1']['cen'][0]['t1']+.25),(F['j2']['t0']-.35,E['zoom'][0]),(F['j3']['t1'],v3['a']),(v3['abre'],F['m5']['t0']-.05),(F['m6']['cen'][0]['t0'],F['m6']['t1']+.1)]
