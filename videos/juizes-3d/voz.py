@@ -41,7 +41,7 @@ for l in R:
         else: K=K or Kokoro(MOD+'/kokoro.onnx',MOD+'/kokoro-vozes.bin'); x,_=K.create(fala,voice=v,speed=r,lang='pt-br'); x=np.asarray(x,float); W=None
         np.savez(H,x=x,W=np.array(W,dtype=object))
     if f!=1: x=sg.resample_poly(x,1000,int(1000*f)); W=W and [(w,a/f,b/f) for w,a,b in W]
-    en=np.sqrt(np.convolve(x**2,np.ones(480)/480,'same')); at=np.where(en>.02*en.max())[0]; i0,i1=max(0,at[0]-360),min(len(x),at[-1]+1600); x=x[i0:i1]; q=300; x[:q]*=np.linspace(0,1,q); x[-q:]*=np.linspace(1,0,q); x*=.13/np.sqrt((x**2)[np.abs(x)>.02].mean())
+    en=np.sqrt(np.convolve(x**2,np.ones(480)/480,'same')); at=np.where(en>.02*en.max())[0]; i0,i1=max(0,at[0]-360),min(len(x),at[-1]+1600); bru=x; x=x[i0:i1].copy(); q=300; x[:q]*=np.linspace(0,1,q); x[-q:]*=np.linspace(1,0,q); ganho=.13/np.sqrt((x**2)[np.abs(x)>.02].mean()); x*=ganho
     txt,C=ouvir(x); alvo=''.join(lim(p[1]) for p in P); ouv=''.join(c for c,_ in C); mt_=difflib.SequenceMatcher(None,alvo,ouv,autojunk=False); acerto=mt_.ratio()
     pos=[None]*len(alvo)
     for a,b,n in mt_.get_matching_blocks():
@@ -58,8 +58,13 @@ for l in R:
         if l['id']=='j1': x=np.concatenate([x[:ia],np.zeros(int(.70*SR)),x[ib:]]); dl=.70-(b-a); b=a+.70; ws[i][2]=b; ws[i+1:]=[[w,s+dl,e+dl] for w,s,e in ws[i+1:]]
         else: D=1.15; x=np.concatenate([x[:ia],np.zeros(int(D*SR))]); b=a+D; ws[i][2]=b
         x[max(0,ia-120):ia]*=np.linspace(1,0,min(120,ia)); cen=[dict(tipo=CENSURA[l['id']][0],t0=round(a,3),t1=round(b,3))]
-    T+=l.get('antes',0); sf.write(f"{EP}/voz/{l['id']}.wav",x,SR); h=SR//24; env=[float(np.sqrt((x[k:k+h]**2).mean())) for k in range(0,len(x),h)]; mx=np.percentile(env,96)
-    o=dict(id=l['id'],q=l['q'],cena=l['cena'],t0=round(T,3),t1=round(T+len(x)/SR,3),w=[[w,round(a+T,3),round(b+T,3)] for w,a,b in ws],env=[round(min(1,e/mx),2) for e in env],cen=[dict(c,t0=round(c['t0']+T,3),t1=round(c['t1']+T,3)) for c in cen]); out.append(o); T=o['t1']+l['gap']
+    # devolve o ataque da primeira consoante e o fim natural da última, sem mudar os tempos
+    pr=min(i0,int(.09*SR)); cab=bru[i0-pr:i0+q]*ganho; cab[:240]*=np.linspace(0,1,240); po=0 if cen and cen[0]['t1']>len(x)/SR-.05 else min(len(bru)-i1,int(.12*SR)); rabo=bru[i1-q:i1+po]*ganho if po else x[-q:]; rabo=rabo*np.minimum(1,np.arange(len(rabo),0,-1)/max(1,po)) if po else rabo
+    T+=l.get('antes',0); sf.write(f"{EP}/voz/{l['id']}.wav",np.concatenate([cab,x[q:-q],rabo]),SR)
+    fixa=f"{EP}/tomadas/{l['id']}.wav"  # tomada escolhida à mão, com a mesma duração: substitui só o som
+    if os.path.exists(fixa): y,_=sf.read(fixa); assert len(y)==len(x),(len(y),len(x)); sf.write(f"{EP}/voz/{l['id']}.wav",y,SR); pr=0
+    h=SR//24; env=[float(np.sqrt((x[k:k+h]**2).mean())) for k in range(0,len(x),h)]; mx=np.percentile(env,96)
+    o=dict(id=l['id'],pre=round(pr/SR,4),q=l['q'],cena=l['cena'],t0=round(T,3),t1=round(T+len(x)/SR,3),w=[[w,round(a+T,3),round(b+T,3)] for w,a,b in ws],env=[round(min(1,e/mx),2) for e in env],cen=[dict(c,t0=round(c['t0']+T,3),t1=round(c['t1']+T,3)) for c in cen]); out.append(o); T=o['t1']+l['gap']
     print(f"{o['id']} {o['t0']:6.2f}-{o['t1']:6.2f} {acerto:.0%} | {txt}",flush=True)
 # cortes: cada fala em 3D é um plano; falas seguidas no vaso formam um plano só
 Q={l['id']:l for l in R}; cor=[]
@@ -70,4 +75,6 @@ for k,o in enumerate(out):
     if o['cena']=='vaso1': cor.append(dict(cena='zoom',id='zoom',a=round(a,3),b=round(o['t0']-.04,3))); a=o['t0']-.04
     cor.append(dict(cena=o['cena'],id=o['id'],a=round(a,3)))
 cor[-1]['b']=round(T,3)
+for l in R:  # fala dividida em dois planos (ex.: abre de perto e corta para o trio)
+    if 'divide' in l: i=[c['id'] for c in cor].index(l['id']); m=round(next(o for o in out if o['id']==l['id'])['w'][l['divide']][1]-.06,3); cor.insert(i+1,dict(cor[i],id=l['id']+'b',a=m)); cor[i]['b']=m; cor[i]['cena']='perto'
 json.dump(dict(dur=round(T,3),cortes=cor,falas=out),open(f'{EP}/tempo.json','w'),ensure_ascii=False); print('duração',round(T,1))

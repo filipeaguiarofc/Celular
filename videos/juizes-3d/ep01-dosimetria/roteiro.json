@@ -1,5 +1,5 @@
 [
-{"id":"h1","q":"her","cena":"geral","t":"O Supremo validou a lei que reduz pena. E a de Bolsonaro... não caiu nem um dia!","gap":0.12},
+{"id":"h1","q":"her","cena":"geral","t":"O Supremo validou a lei que reduz pena. E a de Bolsonaro... não caiu nem um dia!","gap":0.12,"divide":8},
 {"id":"j1","q":"jup","cena":"jup","t":"Se a lei vale, aplica! Que [TROVAO] é essa?","gap":0.15},
 {"id":"m1","q":"hem","cena":"hem","t":"Calma, chefe! Li a decisão inteira. A lei não é desconto automático: são três portões.","gap":0.15},
 {"id":"h2","q":"her","cena":"medio","t":"Ao vaso, senhores!","gap":0.22},

@@ -89,7 +89,7 @@ def hermes(q, loc=(1.40,1.95,3.30), hr=(.16,-.10,-.08), look=(-.45,-.25), mouth=
     gold=q['gold']; g=empty(loc,(.05,-.16,-.16)); h=empty((0,-.02,.60),hr,parent=g)
     rosto('hem',q,h,mouth=mouth,look=look,lid=(.34,.18),low=.12,brow=((.22,.02),(.31,-.02)),bocas=bocas); capacete(h,q)
     corpo('hem',q,g,sh=.72); b=empty(parent=g); manga(b,q['robe'],(.60,-.05,-.30),(.80,-.62,-.02),r0=.17,r1=.24,trim=gold); mao(b,q['hem']['skin'],(.84,-.74,.10),(.2,0,-.2),1.05)
-    ph=empty((.84,-.86,.26),(.15,0,-.25),parent=b); bevel(shape(lambda b:add_box(b,(0,0,0),(.24,.035,.48)),mat('fone',(.02,.02,.025),.2,coat=1),ph,shade=False),.02); shape(lambda b:add_box(b,(0,.019,0),(.21,.003,.44)),mat('tela',(.25,.65,1),.3,emit=3),ph,shade=False)
+    ph=empty((.84,-.86,.26),(.15,0,-.25),parent=b); bevel(shape(lambda b:add_box(b,(0,0,0),(.24,.035,.48)),mat('fone',(.02,.02,.025),.2,coat=1),ph,shade=False),.02); shape(lambda b:add_box(b,(0,.019,0),(.21,.003,.44)),mat('tela',(.25,.65,1),.3,emit=3),ph,shade=False); bevel(shape(lambda b:add_box(b,(-.05,-.022,.16),(.10,.02,.10)),mat('lente',(.05,.05,.06),.25,coat=1),ph,shade=False),.012); shape(lambda b:[add_sphere(b,(x,-.032,z),(.017,.008,.017),u=16,v=10) for x,z in ((-.072,.182),(-.028,.182),(-.072,.138))],mat('vidro_l',(.10,.16,.24),.05,coat=1),ph); text('H',.16,gold,(0,-.021,-.05),parent=ph,font=CINZEL,ext=.003,bev=.001)
     manga(g,q['robe'],(-.58,-.05,-.36),(-.50,-.70,-.66),r0=.17,r1=.24,trim=gold); mao(g,q['hem']['skin'],(-.46,-.84,-.66),(1.1,0,.5),1.0,'aberta'); ATORES['hem']=Ator(g,h,b,(.60,-.05,-.30)); return g
 
 def anfora(par, tex, loc=(0,0,1.0), sc=1):  # vaso com a pintura do julgado; o centro da arte fica de frente

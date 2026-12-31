@@ -3,13 +3,14 @@ import bpy, bmesh, math, random, mathutils
 from mathutils import Vector as V, Matrix as M, Euler
 import warnings; warnings.filterwarnings('ignore')
 
-def reset(w=1080, h=1920):
+def reset(w=1080, h=1920, rapido=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import addon_utils; addon_utils.enable('cycles')
     s = bpy.context.scene
     s.render.resolution_x, s.render.resolution_y = w, h
     s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.use_denoising = True
     s.cycles.max_bounces = 6; s.cycles.diffuse_bounces = 3; s.cycles.glossy_bounces = 3
+    if rapido: s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 1; s.cycles.glossy_bounces = 3; s.cycles.transmission_bounces = 0; s.cycles.denoising_prefilter = 'FAST'; s.cycles.denoising_quality = 'BALANCED'; s.cycles.use_light_tree = False; s.cycles.caustics_reflective = False; s.cycles.caustics_refractive = False
     s.render.image_settings.file_format = 'PNG'
     s.view_settings.view_transform = 'AgX'
     return s
