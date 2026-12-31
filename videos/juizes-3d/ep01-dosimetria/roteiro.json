@@ -5,7 +5,7 @@
 {"id":"h2","q":"her","cena":"medio","t":"Ao vaso, senhores!","gap":0.22},
 {"id":"j2","q":"jup","cena":"jup","t":"Já fui hoje.","gap":0.45},
 {"id":"h3","q":"her","cena":"vaso1","t":"Primeiro portão: os crimes foram no mesmo contexto? Se foram, as penas não se somam. Vale a maior, com aumento.","gap":0.15,"antes":0.75},
-{"id":"m2","q":"hem","cena":"vaso1","t":"Mas Moraes viu contextos distintos. Barrado!","gap":0.75},
+{"id":"m2","q":"hem","cena":"vaso1","t":"Mas Moraes viu contextos {distintos.|distintos:} {Barrado!|barrado!}","gap":0.75},
 {"id":"m3","q":"hem","cena":"vaso2","t":"Segundo: quem foi na onda da multidão tem desconto de um a dois terços. Menos quem financiou ou liderou.","gap":0.15,"antes":0.25},
 {"id":"h4","q":"her","cena":"vaso2","t":"E Moraes viu liderança. Barrado de novo!","gap":0.7},
 {"id":"j3","q":"jup","cena":"jup","t":"No Código de {1916|mil novecentos e dezesseis} não tinha portão nenhum!","gap":0.3},

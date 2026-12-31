@@ -1,7 +1,7 @@
 # Filma as falas em 3D a 12 desenhos por segundo e renderiza só o que muda
 # uso: python filmar.py <episódio> <saída> <tamanho %> <amostras> <textura.png> <falas separadas por vírgula, ou zoom> [previa]
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cenario import *; from juizes import BOCAS; import json, cenario; from bpy_extras.object_utils import world_to_camera_view as proj
+from cenario import *; from juizes import BOCAS; import json, shutil, cenario; from bpy_extras.object_utils import world_to_camera_view as proj
 EP,OUT,PCT,SPP,TEX,IDS=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),os.path.abspath(sys.argv[5]),sys.argv[6].split(','); MODO=(sys.argv+[''])[7] if len(sys.argv)>7 else ''; PREVIA=MODO=='previa'  # modos: previa | piscada (refaz só os quadros com pálpebra baixa)
 T=json.load(open(EP+'/tempo.json')); F={f['id']:f for f in T['falas']}; CORTE={c['id']:c for c in T['cortes']}; FPS=12; os.makedirs(OUT,exist_ok=True)
 GERAL=((0,-8.6,3.55),(0,-.2,2.78),50,None); MEDIO=((0,-5.9,3.05),(0,-.4,2.36),50,None)
@@ -57,9 +57,14 @@ def enquadra(c): l,to,lens,fs=c; cam.location=l; cam.rotation_euler=(V(to)-V(l))
 def aplica(k):
     for w,v in k[0]: AT[w].pose(v[0],v[1],v[5:7],v[2:5],v[7:9],(0,0,0),v[9:12])
     VASO.rotation_euler=(0,0,k[1]*math.pi); bpy.context.view_layer.update()
+def na_tela(w):  # o ator aparece neste enquadramento?
+    p=[proj(s,cam,o.matrix_world@V(c)) for o in AT[w].o+(list(AT[w].b.children_recursive) if AT[w].b else []) if o.type in('MESH','CURVE') and not o.hide_render for c in o.bound_box]; p=[q for q in p if q.z>0]
+    return bool(p) and min(q.x for q in p)<1 and max(q.x for q in p)>0 and min(q.y for q in p)<1 and max(q.y for q in p)>0
+tup=lambda a: tuple(map(tup,a)) if isinstance(a,(list,tuple)) else a
 def caixa(i,k):  # área da tela ocupada pelo que se mexe
     P2=[]
     for w,v in k[0]:
+        if w not in VIS: continue
         for o in AT[w].o+(list(AT[w].b.children_recursive) if AT[w].b else []):
             if o.type in('MESH','CURVE') and not o.hide_render: P2+=[proj(s,cam,o.matrix_world@V(c)) for c in o.bound_box]
     if i=='h8' and k[1]<1: P2+=[proj(s,cam,o.matrix_world@V(c)) for o in VASO.children for c in o.bound_box]
@@ -79,7 +84,7 @@ for i in IDS:
         s.render.use_motion_blur=not PREVIA; s.render.motion_blur_shutter=.45
         for k in ((0,N//2,N-1) if PREVIA else range(N)): s.frame_set(k); render(f'{OUT}/zoom_{k:02d}.jpg',PCT,SPP)
         s.render.use_motion_blur=False; cam.animation_data_clear(); continue
-    seq,L=quadros(i); un=list(dict.fromkeys(seq)); enquadra(CAM[i]); print(f'== {i}: {len(seq)} desenhos, {len(un)} únicos',flush=True)
+    seq,L=quadros(i); enquadra(CAM[i]); aplica(seq[0]); VIS={w for w in AT if na_tela(w)}; ini=dict(seq[0][0]); seq=[(tuple((w,v if w in VIS else ini[w]) for w,v in k[0]),k[1]) for k in seq]; un=list(dict.fromkeys(seq)); print(f'== {i}: {len(seq)} desenhos, {len(un)} únicos',flush=True)
     if PREVIA:
         for j,t in enumerate(sorted({min(len(seq)-1,max(0,k+4)) for ks in L.values() for k,_ in ks})): aplica(seq[t]); render(f'{OUT}/pv_{i}_{j}.jpg',PCT,SPP)
         continue
@@ -87,8 +92,19 @@ for i in IDS:
     for k in un:
         aplica(k); cx.append(caixa(i,k)); w=dict(h='her',j='jup',m='hem')[i[0]]; M_=AT[w].h.matrix_world; a,b=(proj(s,cam,M_@V((x,-.52,-.29))) for x in (-.2,.2)); bo.append([round((a.x+b.x)/2,4),round(1-(a.y+b.y)/2,4),round(abs(b.x-a.x),4),round(-(b.y-a.y),4)])
     X,Y=round(1080*PCT/100),round(1920*PCT/100); g=.02; x0,x1=max(0,int((min(c[0] for c in cx)-g)*X)),min(X,int((max(c[1] for c in cx)+g)*X)+1); y0,y1=max(0,int((min(c[2] for c in cx)-g*.6)*Y)),min(Y,int((max(c[3] for c in cx)+g*.6)*Y)+1)
-    json.dump(dict(fps=FPS,w=X,h=Y,reg=[x0,Y-y1,x1-x0,y1-y0],seq=[un.index(k) for k in seq],boca=bo),open(f'{OUT}/{i}.json','w'))
-    s.render.use_border=False; aplica(un[0]); render(f'{OUT}/{i}_base.jpg',PCT,SPP); s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=x0/X,x1/X,y0/Y,y1/Y
+    reg=[x0,Y-y1,x1-x0,y1-y0]; velho={}
+    if os.path.exists(f'{OUT}/{i}.json'):  # já filmado antes: aproveita os quadros de mesma pose (ex.: quando só a voz mudou)
+        a=json.load(open(f'{OUT}/{i}.json')); o=a['reg']; g=f'{OUT}/antes'; os.makedirs(g,exist_ok=True); serve='poses' in a and (a['w'],a['h'])==(X,Y) and o[0]<=reg[0] and o[1]<=reg[1] and o[0]+o[2]>=reg[0]+reg[2] and o[1]+o[3]>=reg[1]+reg[3]
+        for n in range(len(a['boca'])):
+            v=f'{i}_{n:03d}.jpg'
+            if os.path.exists(f'{OUT}/{v}'): os.replace(f'{OUT}/{v}',f'{g}/{v}')
+            if serve and os.path.exists(f'{g}/{v}'): velho[tup(a['poses'][n])]=f'{g}/{v}'
+        if serve: reg=o; x0,x1,y0,y1=o[0],o[0]+o[2],Y-o[1]-o[3],Y-o[1]
+        for n,k in enumerate(un):
+            if k in velho: shutil.copy(velho[k],f'{OUT}/{i}_{n:03d}.jpg')
+        print(f'   reaproveitados {sum(k in velho for k in un)} de {len(un)}',flush=True)
+    json.dump(dict(fps=FPS,w=X,h=Y,reg=reg,seq=[un.index(k) for k in seq],boca=bo,poses=un),open(f'{OUT}/{i}.json','w'))
+    s.render.use_border=False; aplica(un[0]); velho or render(f'{OUT}/{i}_base.jpg',PCT,SPP); s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=x0/X,x1/X,y0/Y,y1/Y
     for n,k in enumerate(un):
         if os.path.exists(f'{OUT}/{i}_{n:03d}.jpg') and not (MODO=='piscada' and any(v[1] for _,v in k[0])): continue
         aplica(k); render(f'{OUT}/{i}_{n:03d}.jpg',PCT,SPP)

@@ -64,7 +64,7 @@ for j,f in enumerate((146.8,293.7,370,440,587.3)): poe(mus,corda(f,2.4,.7),E['pl
 # --- vozes: presença, compressão e eco de templo
 PAN=dict(her=0,jup=-.12,hem=.12)
 for f in T['falas']:
-    x,s=sf.read(f"{EP}/voz/{f['id']}.wav"); x=sg.resample_poly(x,SR,s); x=filt(x,75); x+=(.35 if f['q']=='her' else .60)*filt(x,2600,6500); 
+    x,s=sf.read(f"{EP}/voz/{f['id']}.wav"); x=sg.resample_poly(x,SR,s); x=filt(x,75); x+=(.60 if f['q']=='jup' else .35)*filt(x,2600,6500); 
     if f['q']=='jup': x+=.35*filt(x,90,220)
     e=np.sqrt(sg.lfilter([.0012],[1,-.9988],x**2)+1e-9); g=np.minimum(1,(.10/np.maximum(e,1e-4))**.45); x=x*np.where(e>.012,g,1); x=x/np.sqrt((x[np.abs(x)>.02]**2).mean())*.155
     poe(voz,np.tanh(x*1.15)/1.15,max(0,f['t0']-f.get('pre',0)),1.0,PAN[f['q']],.05 if f['cena'][:4] in('vaso','plac') else .11)

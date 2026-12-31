@@ -1,7 +1,7 @@
 # Momento de cada acontecimento, preso às palavras das falas. Serve à animação do vaso e ao som
 import json, os; D=os.path.dirname(os.path.abspath(__file__)); T=json.load(open(D+'/tempo.json')); F={f['id']:f for f in T['falas']}; C={c['id']:c for c in T['cortes']}
 w=lambda i,k: F[i]['w'][k][1]
-E=dict(v1=dict(a=C['h3']['a'],b=C['h3']['b'],titulo=w('h3',5),para=w('h3',7)+.25,pedras=w('h3',8),corta=w('h3',12),maior=w('h3',15),aumento=w('h3',18),moraes=w('m2',1),distintos=w('m2',3),bate=w('m2',5)+.31),
+E=dict(v1=dict(a=C['h3']['a'],b=C['h3']['b'],titulo=w('h3',5),para=w('h3',7)+.25,pedras=w('h3',8),corta=w('h3',12),maior=w('h3',15),aumento=w('h3',18),moraes=w('m2',1),distintos=w('m2',3),bate=w('m2',5)+.41),
  v2=dict(a=C['m3']['a'],b=C['m3']['b'],titulo=w('m3',0)+.2,multidao=w('m3',1),desconto=w('m3',8),menos=w('m3',14),fin=w('m3',16),lid=w('m3',18),viu=w('h4',3),bate=w('h4',4)+.05),
  v3=dict(a=C['h5']['a'],b=C['h5']['b'],titulo=w('h5',0)+.2,mudar=w('h5',2),regime=w('h5',4),primeiro=w('h6',1),coluna=w('h5',5),um=w('h5',8),abre=w('h5',12)-.05,corre=w('h5',13)+.25,dedo=w('h6',0)+.02,conta=w('h6',3)-.05,dias=w('m5',4)),
  placar=dict(a=C['h7']['a'],b=C['h7']['b'],igual=w('h7',2),muda=w('h7',8),conta=w('h7',13)),

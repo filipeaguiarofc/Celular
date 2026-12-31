@@ -5,8 +5,10 @@ CA='/root/.ccr/ca-bundle.crt'
 if os.path.exists(CA): import certifi; certifi.where=lambda: CA
 import edge_tts, sherpa_onnx as so; from kokoro_onnx import Kokoro
 # motor, voz, ritmo, timbre (<1 = mais grave e encorpado)
-ELENCO=dict(her=('edge','pt-BR-AntonioNeural','+10%',.95),jup=('kokoro','pm_santa',1.16,.84),hem=('kokoro','pm_alex',1.12,1.07))
-RITMO=dict(h1='+12%',h2='+0%',h7='+13%',h3='+13%',h5='+12%',h8='+3%',j2=1.05,m4=1.0,m6=1.10)
+ELENCO=dict(her=('edge','pt-BR-AntonioNeural','+10%',.95),jup=('kokoro','pm_santa',1.16,.84),hem=('edge','en-US-BrianMultilingualNeural','+20%',1.05))
+RITMO=dict(h1='+12%',h2='+0%',h7='+13%',h3='+13%',h5='+12%',h8='+3%',j2=1.05,m4='+10%',m5='+26%',m6='+16%')
+# silêncio máximo depois de cada sinal, em segundos: o Hermes fala emendado. Atenção: palavra sozinha numa frase ("Barrado!") sai em inglês nas vozes multilíngues; ligue à frase anterior com dois-pontos
+PAUSA=dict(hem={',':.05,':':.20,'.':.17,'!':.17,'?':.17,'...':.42,'':.12})
 CENSURA=dict(j1=('TROVAO','porcaria'),j4=('TROVAO','porcaria'),m6=('PLIM','oito a três'))  # a palavra é falada de verdade e o som entra por cima
 def partes(l):
     t=l['t']
@@ -24,6 +26,16 @@ async def edge(t,v,r):
         except Exception:
             if n==3: raise
             await asyncio.sleep(2)
+def enxuga(x,W,P,mx):  # encurta as pausas sem tocar nas palavras
+    fim=np.cumsum([len(lim(p[1])) for p in P]); n=0; h=120; e=np.sqrt([(x[k:k+h]**2).mean() for k in range(0,len(x)-h,h)]); q=e<.02*np.percentile(e,98); W=[list(w) for w in W]; cort=[]
+    for k in range(len(W)-1):
+        n+=len(lim(W[k][0])); i=np.where(fim==n)[0]; s=re.search(r'[.,:!?]*$',P[i[0]][1])[0] if len(i) else ''; m=mx.get(s,mx['']); a,b=(int((W[j][1]+W[j][2])/2*SR/h) for j in(k,k+1)); r=mel=0
+        for t in range(a,min(b,len(q))): r=r+1 if q[t] else 0; mel=max(mel,(r,t+1)) if mel else (r,t+1)
+        if mel and mel[0]*h>m*SR+240: z=mel[1]*h; ini=z-mel[0]*h+int(m*SR*.55); cort.append((k,ini,ini+mel[0]*h-int(m*SR)))
+    for k,a,b in reversed(cort):
+        f=np.linspace(0,1,120); x=np.concatenate([x[:a-120],x[a-120:a]*(1-f)+x[b-120:b]*f,x[b:]]); d=(b-a)/SR; W[k][2]=min(W[k][2],a/SR)
+        for w in W[k+1:]: w[1]-=d; w[2]-=d
+    return x,W
 K=None; d=MOD+'/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/'; A=so.OfflineRecognizer.from_transducer(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',joiner=d+'joiner.int8.onnx',tokens=d+'tokens.txt',num_threads=4,model_type='nemo_transducer')
 def ouvir(x):  # reconhece a fala e devolve (texto, tempo de cada letra)
     s=A.create_stream(); s.accept_waveform(SR,np.concatenate([np.zeros(SR//4),x,np.zeros(SR//4)]).astype('float32')); A.decode_stream(s); r=s.result; c=[]
@@ -40,6 +52,7 @@ for l in R:
         if mt=='edge': x,W=asyncio.run(edge(fala,v,r))
         else: K=K or Kokoro(MOD+'/kokoro.onnx',MOD+'/kokoro-vozes.bin'); x,_=K.create(fala,voice=v,speed=r,lang='pt-br'); x=np.asarray(x,float); W=None
         np.savez(H,x=x,W=np.array(W,dtype=object))
+    if W and l['q'] in PAUSA: x,W=enxuga(x,W,P,PAUSA[l['q']])
     if f!=1: x=sg.resample_poly(x,1000,int(1000*f)); W=W and [(w,a/f,b/f) for w,a,b in W]
     en=np.sqrt(np.convolve(x**2,np.ones(480)/480,'same')); at=np.where(en>.02*en.max())[0]; i0,i1=max(0,at[0]-360),min(len(x),at[-1]+1600); bru=x; x=x[i0:i1].copy(); q=300; x[:q]*=np.linspace(0,1,q); x[-q:]*=np.linspace(1,0,q); ganho=.13/np.sqrt((x**2)[np.abs(x)>.02].mean()); x*=ganho
     txt,C=ouvir(x); alvo=''.join(lim(p[1]) for p in P); ouv=''.join(c for c,_ in C); mt_=difflib.SequenceMatcher(None,alvo,ouv,autojunk=False); acerto=mt_.ratio()
