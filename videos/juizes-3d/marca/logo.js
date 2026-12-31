@@ -1,0 +1,7 @@
+// Marca da série para foto de perfil (1080×1080, recortada em círculo): node marca/logo.js <pasta dos retratos> <saída>
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+(async()=>{const[Q,OUT,QUAIS='juiz,vaso']=process.argv.slice(2);fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1080}});p.on('pageerror',e=>console.log('ERRO',e.message));
+ const fonte=(n,f)=>`@font-face{font-family:'${n}';src:url(data:font/ttf;base64,${fs.readFileSync(f).toString('base64')})}`,F=path.join(__dirname,'..','fontes');await p.setContent(`<style>${fonte('Anton',path.join(F,'anton-latin-400-normal.ttf'))}</style><canvas id=c width=1080 height=1080></canvas><span style="font-family:Anton">@#$%!</span>`);
+ const im={};for(const n of['a']){const f=path.join(Q,n+'.png');if(fs.existsSync(f))im[n]='data:image/png;base64,'+fs.readFileSync(f).toString('base64')}
+ await p.evaluate(async im=>{await document.fonts.load('100px Anton');window.I={};for(const k in im){const i=new Image;i.src=im[k];await i.decode();I[k]=i}},im);await p.addScriptTag({path:path.join(__dirname,'desenho.js')});
+ for(const q of QUAIS.split(',')){const d=await p.evaluate(q=>{const c=document.getElementById('c'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,1080,1080);LOGO[q](x);return c.toDataURL('image/png').slice(22)},q);fs.writeFileSync(path.join(OUT,q+'.png'),Buffer.from(d,'base64'))}await b.close();console.log('ok',QUAIS)})();

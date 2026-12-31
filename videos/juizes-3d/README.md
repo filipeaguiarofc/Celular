@@ -4,6 +4,8 @@ Série vertical (Reels/TikTok) em que Hércules, Júpiter e Hermes explicam julg
 
 **Episódio 1:** `ep01-dosimetria/ep01-dosimetria.mp4` (1min23, 1080×1920)
 
+**Marca:** `marca/logo-perfil.png` (principal) e `marca/logo-perfil-vaso.png` (versão simples), 1080×1080 para foto de perfil. Refazer: `python marca/retratos.py <pasta> 1400 40 <textura.png> a` e `node marca/logo.js <pasta> <saída> juiz,vaso`.
+
 ## Como um episódio é feito
 
 | Passo | Comando (a partir desta pasta) | Resultado |
