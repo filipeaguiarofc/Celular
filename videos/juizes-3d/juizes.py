@@ -74,7 +74,7 @@ class Ator:  # boneco: cabeça, olhos, boca, sobrancelhas, um braço
         for o in s.o:
             if 'boca' in o: o.hide_render = o['boca'] != boca
             elif 'palp' in o: o.hide_render = o['palp'] != palp
-            elif 'olho' in o: o.hide_render = palp == 2  # olho fechado: nada atravessa a pálpebra
+            elif 'olho' in o: o.hide_render = palp == 2 or (palp == 1 and o['olho'][5] > 0)  # nada atravessa a pálpebra
             elif 'sobr' in o: k = o['sobr']; gira(o, k[1:], (0,-k[0]*sobr[1],0), (0,0,sobr[0]))
         if s.b: gira(s.b, s.piv, braco)
 

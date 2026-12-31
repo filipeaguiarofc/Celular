@@ -8,9 +8,11 @@ def poe(b,x,t,g=1,pan=0,rev=0):
     i=int(t*SR); x=x[:max(0,N-i)]; b[i:i+len(x),0]+=x*g*np.sqrt((1-pan)/2)*1.414; b[i:i+len(x),1]+=x*g*np.sqrt((1+pan)/2)*1.414
     if rev: molhado[i:i+len(x)]+=x*g*rev
 # --- efeitos
-def trovao(d,forca=1):
-    t=t_(d+.9); est=filt(ru(d+.9),1200,9000)*np.exp(-t*16)*1.1; est[int(.05*SR):]+=(filt(ru(d+.9),900,7000)*np.exp(-t*22))[:len(t)-int(.05*SR)]*.8
-    ron=filt(ru(d+.9),None,190,3)*(np.exp(-t*2.4)*(1+.6*np.sin(2*np.pi*7*t+np.cumsum(rng.standard_normal(len(t)))*.004))); return nz(est*.55+nz(ron)*1.0)*forca
+def trovao(d,forca=1):  # estalos + ronco médio (celular quase não toca abaixo de 300 Hz) + grave
+    n=d+.9; t=t_(n); est=np.zeros(len(t))
+    for q,g in((0,1),(.07,.8),(.19,.55),(.34,.4)): k=int(q*SR); u=t[:len(t)-k]; est[k:]+=filt(rng.standard_normal(len(u)),900,8000)*np.exp(-u*20)*g
+    osc=np.interp(t,np.arange(0,n+.1,.045),rng.uniform(.45,1,len(np.arange(0,n+.1,.045)))); med=filt(ru(n),170,950,2)*osc*np.exp(-t*1.5); gra=filt(ru(n),None,150,3)*np.exp(-t*1.8)
+    return np.tanh((nz(est)*1.0+nz(med)*1.15+nz(gra)*.7)*1.5)*forca
 def baque(f0=95,f1=42,d=.45,ru_=.5): t=t_(d); return nz(np.sin(2*np.pi*np.cumsum(f1+(f0-f1)*np.exp(-t*28))/SR)*np.exp(-t*9)+ru_*filt(ru(d),200,2600)*np.exp(-t*38))
 def carimbo(): t=t_(.25); return nz(baque(170,75,.25,.9)+.5*filt(ru(.25),1500,5000)*np.exp(-t*70))
 def vento(d,sobe=1): t=t_(d); e=np.sin(np.pi*np.clip(t/d,0,1)**(1.6 if sobe else .6))**2; a=filt(ru(d),350,1300); b=filt(ru(d),1300,5200); k=t/d if sobe else 1-t/d; return nz((a*(1-k)+b*k)*e)
@@ -28,7 +30,7 @@ def corda(f,d=1.6,br=.5):  # lira por Karplus-Strong
     a=np.zeros(p+2); a[0]=1; a[p]=-.4975; a[p+1]=-.4975; e=np.zeros(n); e[:p]=b; return nz(sg.lfilter([1],a,e))*np.exp(-t_(d)*1.3)
 v1,v2,v3=E['v1'],E['v2'],E['v3']; F={f['id']:f for f in T['falas']}
 for i,g in(('j1',1),('j4',1.15)):
-    c=F[i]['cen'][0]; d=c['t1']-c['t0']; x=trovao(d,1); u=t_(len(x)/SR)[:len(x)]; x=x[:len(u)]*(np.exp(-np.maximum(0,u-d+.03)*9) if i=='j1' else 1); poe(fx,x,c['t0']-.05,.80*g,0,.30)
+    c=F[i]['cen'][0]; d=c['t1']-c['t0']; x=trovao(d,1); u=t_(len(x)/SR)[:len(x)]; x=x[:len(u)]*(np.exp(-np.maximum(0,u-d+.03)*9) if i=='j1' else 1); poe(fx,x,c['t0']-.05,.62*g,0,.30)
 c=F['m6']['cen'][0]; [poe(fx,plim(),c['t0']+.02+k*.21,.42,.15,.12) for k in range(5)]
 poe(fx,sino(196,1.8),E['vaso'],.22,0,.4); poe(fx,vento(.95),E['zoom'][0]-.05,.50,0,.15); poe(fx,baque(120,50,.4,.2),E['zoom'][1],.35)
 for a in(v2['a'],v3['a']): poe(fx,vento(.42,0),a-.12,.30)
@@ -44,7 +46,7 @@ poe(fx,sino(880,.8),v2['desconto'],.13,0,.2); [poe(fx,carimbo(),v2[k],.26) for k
 poe(fx,pedra(.55),v3['abre'],.32,.3,.2); x=coro(max(.4,v3['dedo']-v3['abre']-.10)); x[-300:]*=np.linspace(1,0,300); poe(fx,x,v3['abre']+.10,.24,0,.25)
 poe(fx,sino(233,.9),v3['dedo'],.42,0,.2); poe(fx,baque(110,45,.4),v3['dedo'],.70); poe(fx,carimbo(),v3['conta'],.35); poe(fx,carimbo(),v3['dias'],.60,0,.1)
 poe(fx,vento(.5,0),E['placar']['a']-.1,.30); poe(fx,sino(196,1),E['placar']['igual'],.16,0,.2); poe(fx,carimbo(),E['recurso']+.05,.70,0,.15)
-[poe(fx,grilo(),E['civil']+.10+k*.20,.10,.35,.1) for k in range(2)]; poe(fx,vento(.75),E['gira']-.05,.36,0,.1); poe(fx,boi(),E['boi'],.42,-.1,.35)
+[poe(fx,grilo(),E['civil']+.10+k*.20,.17,.35,.1) for k in range(2)]; poe(fx,vento(.75),E['gira']-.05,.36,0,.1); poe(fx,boi(),E['boi'],.62,-.1,.35)
 # --- lira em ré dórico, 104 bpm, com tambor; some nas pausas cômicas
 B=60/104; esc=dict(D=[146.8,220,293.7,349.2,440],C=[130.8,196,261.6,329.6,392],G=[98,196,246.9,293.7,392],A=[110,220,261.6,329.6,440]); prog=['D','D','C','D','G','D','A','D']; K={}
 cala=[(F['j1']['cen'][0]['t0']-.05,F['j1']['cen'][0]['t1']+.25),(F['j2']['t0']-.35,E['zoom'][0]),(F['j3']['t1'],v3['a']),(v3['abre'],F['m5']['t0']-.05),(F['m6']['cen'][0]['t0'],F['m6']['t1']+.1)]
